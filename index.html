@@ -252,6 +252,23 @@
     .stat .v{font-size:15px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* embed muito baixo (Notion 384x320) */
+  @media (max-height:430px){
+    body{padding:6px 8px 10px}
+    .panel{padding:12px;border-radius:14px}
+    .hud{margin-bottom:6px}
+    .hud .logo,.chip{font-size:9px;padding:4px 7px}
+    .crest{width:34px;height:34px;margin-bottom:6px;box-shadow:0 0 0 3px #0a1428,0 0 0 5px rgba(255,255,255,.16)}
+    .crest::after{width:12px;height:12px;box-shadow:0 0 0 3px #eaf2ff,0 0 0 4px #0a1428}
+    h1{font-size:17px;margin-bottom:4px}
+    .sub{display:none}
+    .modes{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+    .mode{padding:7px 8px;border-radius:12px}
+    .mode .t{font-size:11px;margin-bottom:2px;gap:4px}
+    .mode .d{font-size:9px;line-height:1.25}
+    .btn{padding:9px 12px;font-size:12.5px;border-radius:11px;box-shadow:0 4px 0 #a97c00}
+    .foot{display:none}
+  }
 </style>
 </head>
 <body>
