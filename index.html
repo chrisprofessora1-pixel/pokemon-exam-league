@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pokémon Exam League · Murilo</title>
+<style>
+  :root{
+    --bg:#070d1c;
+    --bg2:#0d1730;
+    --card:#111e3a;
+    --card2:#16264a;
+    --ink:#eaf2ff;
+    --muted:#8fa6c9;
+    --yellow:#ffd23f;
+    --blue:#3ea6ff;
+    --red:#ff4d5e;
+    --green:#28d17c;
+    --purple:#a06bff;
+    --line:rgba(120,160,220,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Trebuchet MS",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 10% -10%, rgba(62,166,255,.16), transparent 60%),
+      radial-gradient(900px 600px at 110% 10%, rgba(160,107,255,.14), transparent 60%),
+      radial-gradient(800px 500px at 50% 120%, rgba(255,210,63,.10), transparent 60%),
+      var(--bg);
+    min-height:100%;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:20px 14px 48px;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(120,170,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(120,170,255,.045) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 85%);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 85%);
+  }
+  .shell{width:100%;max-width:760px;position:relative;z-index:1}
+
+  /* ---------- top bar ---------- */
+  .hud{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .hud .logo{
+    font-weight:900;letter-spacing:.14em;font-size:12px;text-transform:uppercase;
+    color:var(--yellow);border:2px solid rgba(255,210,63,.35);
+    padding:7px 11px;border-radius:999px;background:rgba(255,210,63,.07);
+  }
+  .hud .spacer{flex:1}
+  .chip{
+    font-size:12px;font-weight:800;letter-spacing:.06em;
+    padding:7px 11px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--muted);
+  }
+  .chip b{color:var(--ink)}
+  .chip.combo{border-color:rgba(255,210,63,.45);color:var(--yellow);background:rgba(255,210,63,.1)}
+  .chip.combo.hot{animation:pulse .6s ease-in-out infinite alternate}
+  @keyframes pulse{to{transform:scale(1.06);box-shadow:0 0 18px rgba(255,210,63,.35)}}
+
+  /* ---------- panels ---------- */
+  .panel{
+    background:linear-gradient(180deg,rgba(22,38,74,.92),rgba(13,23,48,.96));
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:26px;
+    box-shadow:0 30px 70px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .hidden{display:none!important}
+
+  /* ---------- start ---------- */
+  .crest{
+    width:96px;height:96px;border-radius:50%;
+    background:conic-gradient(from 220deg,#ff4d5e 0 50%,#eaf2ff 50% 100%);
+    position:relative;margin:0 auto 18px;
+    box-shadow:0 0 0 6px #0a1428,0 0 0 8px rgba(255,255,255,.16),0 18px 40px rgba(255,77,94,.28);
+    animation:spinIn .9s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .crest::after{
+    content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+    width:30px;height:30px;border-radius:50%;background:#0a1428;
+    box-shadow:0 0 0 6px #eaf2ff, 0 0 0 9px #0a1428;
+  }
+  @keyframes spinIn{from{transform:rotate(-180deg) scale(.6);opacity:0}to{transform:rotate(0) scale(1);opacity:1}}
+
+  h1{font-size:clamp(26px,7vw,40px);line-height:1.05;margin:0 0 8px;text-align:center;letter-spacing:-.02em}
+  h1 span{color:var(--yellow)}
+  .sub{text-align:center;color:var(--muted);font-size:15px;margin:0 auto 22px;max-width:52ch;line-height:1.5}
+
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  @media(max-width:520px){.modes{grid-template-columns:1fr}}
+  .mode{
+    text-align:left;padding:16px;border-radius:18px;cursor:pointer;
+    border:2px solid var(--line);background:rgba(255,255,255,.03);
+    color:var(--ink);font:inherit;transition:.18s;
+  }
+  .mode:hover{transform:translateY(-2px);border-color:rgba(62,166,255,.5)}
+  .mode.on{border-color:var(--yellow);background:rgba(255,210,63,.09);box-shadow:0 0 0 1px rgba(255,210,63,.4) inset}
+  .mode .t{font-weight:900;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .mode .d{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+  .topics{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:18px 0 22px}
+  .topics span{font-size:11px;font-weight:800;letter-spacing:.05em;padding:6px 10px;border-radius:999px;
+    background:rgba(62,166,255,.1);border:1px solid rgba(62,166,255,.25);color:#bcd9ff}
+
+  .btn{
+    width:100%;padding:17px 20px;border-radius:16px;border:0;cursor:pointer;
+    font:inherit;font-weight:900;font-size:16px;letter-spacing:.02em;
+    background:linear-gradient(180deg,#ffdd63,#f5b800);color:#241a00;
+    box-shadow:0 10px 0 #a97c00,0 18px 34px rgba(245,184,0,.3);
+    transition:.12s;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 5px 0 #a97c00}
+  .btn.ghost{
+    background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);
+    box-shadow:none;font-weight:800;
+  }
+  .btn.ghost:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 5px 0 #6b5200}
+
+  /* ---------- quiz ---------- */
+  .qtop{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .qcount{font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+  .bar{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .35s ease}
+  .timer{
+    width:46px;height:46px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+    font-weight:900;font-size:14px;border:2px solid rgba(62,166,255,.45);
+    background:rgba(62,166,255,.08);color:#cfe7ff;
+  }
+  .timer.warn{border-color:rgba(255,77,94,.7);color:#ffc2c7;background:rgba(255,77,94,.12);animation:tick .5s steps(2) infinite}
+  @keyframes tick{50%{transform:scale(1.06)}}
+
+  .tag{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;
+    padding:5px 9px;border-radius:999px;margin-bottom:10px;
+    background:rgba(160,107,255,.14);border:1px solid rgba(160,107,255,.35);color:#d3bcff}
+  .qtext{font-size:clamp(19px,4.4vw,24px);line-height:1.4;font-weight:800;margin:0 0 6px}
+  .qtext em{color:var(--yellow);font-style:normal;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+
+  .opts{display:grid;gap:10px;margin-top:18px}
+  .opt{
+    display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;
+    border-radius:15px;border:2px solid var(--line);background:rgba(255,255,255,.035);
+    color:var(--ink);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .opt:hover:not(.dead){border-color:rgba(62,166,255,.55);background:rgba(62,166,255,.08);transform:translateX(3px)}
+  .opt .k{
+    width:28px;height:28px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;
+    background:rgba(255,255,255,.09);font-size:12px;font-weight:900;color:#cfe0ff;
+  }
+  .opt.right{border-color:var(--green);background:rgba(40,209,124,.16)}
+  .opt.right .k{background:var(--green);color:#04240f}
+  .opt.wrong{border-color:var(--red);background:rgba(255,77,94,.14)}
+  .opt.wrong .k{background:var(--red);color:#2a0308}
+  .opt.dead{cursor:default}
+
+  .feedback{margin-top:16px;border-radius:16px;padding:14px 16px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);font-size:14.5px;line-height:1.55;animation:up .25s ease both}
+  .feedback.ok{border-color:rgba(40,209,124,.45);background:rgba(40,209,124,.09)}
+  .feedback.no{border-color:rgba(255,77,94,.45);background:rgba(255,77,94,.09)}
+  .feedback b{color:var(--yellow)}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .qfoot{display:flex;gap:10px;margin-top:16px}
+  .qfoot .btn{flex:1}
+  .qfoot .btn.next{max-width:190px}
+
+  /* ---------- result ---------- */
+  .medal{
+    width:120px;height:120px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;
+    font-size:52px;position:relative;
+    background:radial-gradient(circle at 35% 30%,#fff7c9,#ffd23f 45%,#b78400 100%);
+    box-shadow:0 0 0 8px rgba(255,210,63,.12),0 22px 50px rgba(255,190,0,.35);
+    animation:pop .6s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .rank{text-align:center;font-size:clamp(22px,6vw,30px);font-weight:900;margin:0 0 4px}
+  .rank small{display:block;font-size:13px;letter-spacing:.12em;color:var(--muted);font-weight:800;margin-top:6px}
+
+  .scorebig{text-align:center;font-size:clamp(44px,12vw,64px);font-weight:900;line-height:1;margin:16px 0 4px;
+    background:linear-gradient(180deg,#fff,#8fb8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .scorebig span{font-size:20px;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+  .stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .stat .v{font-size:20px;font-weight:900}
+  .stat .l{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px;font-weight:800}
+
+  .review{margin:22px 0 0}
+  .review h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .rrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(120,160,220,.15);font-size:14px}
+  .rrow:last-child{border-bottom:0}
+  .rrow .n{flex:1;font-weight:700}
+  .rrow .p{font-size:12px;font-weight:900;color:var(--muted)}
+  .rrow.bad .p{color:var(--red)}
+  .rrow.good .p{color:var(--green)}
+  .rbar{width:80px;height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .rbar i{display:block;height:100%;border-radius:999px}
+  .rrow.bad .rbar i{background:var(--red)}
+  .rrow.good .rbar i{background:var(--green)}
+  .rrow.mid .rbar i{background:var(--yellow)}
+
+  .note{margin-top:18px;font-size:13.5px;line-height:1.55;color:var(--muted);
+    border-left:3px solid var(--yellow);padding:10px 0 10px 14px;background:rgba(255,210,63,.05);border-radius:0 10px 10px 0}
+  .note b{color:var(--ink)}
+
+  .foot{margin-top:16px;text-align:center;font-size:11.5px;color:rgba(143,166,201,.6);letter-spacing:.04em}
+
+  /* confetti */
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="hud">
+    <div class="logo">Exam League</div>
+    <div class="spacer"></div>
+    <div class="chip" id="chipScore">Score <b>0</b></div>
+    <div class="chip combo" id="chipCombo">Combo <b>x1</b></div>
+  </div>
+
+  <!-- START -->
+  <section class="panel" id="start">
+    <div class="crest"></div>
+    <h1>Pokémon <span>Exam League</span></h1>
+    <p class="sub">20 perguntas sobre tudo o que cai na prova de sexta: comparação, present perfect,
+      ever e never, should, must, have to e Robinson Crusoe. Errar aqui é lucro: cada erro mostra
+      exatamente o que revisar.</p>
+
+    <div class="topics">
+      <span>Comparative</span><span>Superlative</span><span>Present Perfect</span>
+      <span>Ever / Never</span><span>Should / Must</span><span>Have to</span><span>Reading</span>
+    </div>
+
+    <div class="modes" role="radiogroup" aria-label="Modo de jogo">
+      <button class="mode on" data-mode="train" role="radio" aria-checked="true">
+        <div class="t">🎓 Modo Treino</div>
+        <div class="d">Sem pressa. Explicação depois de cada resposta. Ideal para hoje e amanhã.</div>
+      </button>
+      <button class="mode" data-mode="exam" role="radio" aria-checked="false">
+        <div class="t">⏱️ Modo Prova</div>
+        <div class="d">25 segundos por pergunta, sem explicação até o fim. Simula a prova de sexta.</div>
+      </button>
+    </div>
+
+    <button class="btn" id="go">Começar treino</button>
+    <p class="foot">Meta para sexta: 18 de 20.</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel hidden" id="quiz">
+    <div class="qtop">
+      <div class="qcount" id="qcount">1 / 20</div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="timer" id="timer">∞</div>
+    </div>
+    <div class="tag" id="tag">Comparative</div>
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="feedback hidden" id="fb"></div>
+    <div class="qfoot">
+      <button class="btn next hidden" id="next">Próxima →</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="panel hidden" id="result">
+    <div class="medal" id="medal">🏅</div>
+    <div class="rank" id="rank">Trainer</div>
+    <div class="scorebig" id="scorebig">0<span>/20</span></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sAcc">0%</div><div class="l">Acertos</div></div>
+      <div class="stat"><div class="v" id="sPts">0</div><div class="l">Pontos</div></div>
+      <div class="stat"><div class="v" id="sCombo">x1</div><div class="l">Melhor combo</div></div>
+    </div>
+    <div class="review" id="review"></div>
+    <div class="note" id="note"></div>
+    <div style="display:grid;gap:10px;margin-top:20px">
+      <button class="btn" id="again">Jogar de novo</button>
+      <button class="btn ghost" id="home">Mudar de modo</button>
+    </div>
+    <p class="foot">Pokémon Exam League · treino para a recuperação de 04/12</p>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = [
+    { t:"Comparative", q:"Pikachu is ___ than Bulbasaur.", o:["faster","more fast","fastest","the faster"], a:0,
+      e:"Adjetivo curto de 1 sílaba: fast → <b>faster</b>. E nunca use more com -er na mesma palavra." },
+    { t:"Superlative", q:"Mewtwo is the ___ Pokémon in the Pokédex.", o:["most powerful","more powerful","powerfulest","powerfuller"], a:0,
+      e:"Adjetivo longo: <b>the most powerful</b>. Não existe powerfulest." },
+    { t:"Superlative", q:"This is the ___ battle I have ever watched.", o:["best","better","most good","goodest"], a:0,
+      e:"Irregular: good → better → <b>the best</b>. Depois de superlativo usamos ever." },
+    { t:"Comparative", q:"Snorlax is ___ than Pikachu, so it sleeps all day.", o:["lazier","lazyer","more lazy","the laziest"], a:0,
+      e:"Termina em y: tira o y e põe i → lazy → <b>lazier</b>." },
+    { t:"Comparative", q:"Qual frase está correta?", o:["Charizard is faster than Pidgeot.","Charizard is more faster than Pidgeot.","Charizard is more fast than Pidgeot.","Charizard is fastest than Pidgeot."], a:0,
+      e:"<b>More faster</b> e <b>more fast</b> são erros clássicos. Com than usamos o comparativo simples: faster." },
+    { t:"Present Perfect", q:"Ash ___ ten badges this year.", o:["has won","have won","won","has win"], a:0,
+      e:"Ash = he → <b>has</b>. E o particípio de win é <b>won</b>, não win." },
+    { t:"Present Perfect", q:"Team Rocket ___ Pikachu yet.", o:["hasn't caught","haven't caught","didn't caught","hasn't catch"], a:0,
+      e:"Team Rocket é singular → <b>hasn't</b>. Particípio de catch: <b>caught</b>. Com yet usamos present perfect." },
+    { t:"Present Perfect", q:"They ___ at the Viridian Gym. They are inside now.", o:["have just arrived","have just arrive","just arrived have","has just arrived"], a:0,
+      e:"just fica entre have e o particípio: <b>have just arrived</b>." },
+    { t:"Present Perfect", q:"I ___ that documentary last week.", o:["saw","have seen","have saw","see"], a:0,
+      e:"<b>Last week</b> é tempo acabado, então vai simple past: <b>saw</b>." },
+    { t:"Present Perfect", q:"She ___ in Canada since 2021.", o:["has lived","lived","have lived","lives"], a:0,
+      e:"<b>Since</b> pede present perfect: <b>has lived</b>. She → has." },
+    { t:"Ever / Never", q:"Have you ___ seen a shiny Pokémon?", o:["ever","never","already","yet"], a:0,
+      e:"Em pergunta, alguma vez = <b>ever</b>." },
+    { t:"Ever / Never", q:"I have ___ caught a legendary Pokémon. Maybe one day.", o:["never","ever","not","no"], a:0,
+      e:"Nunca = <b>never</b>, e ele já é negativo. Não use not junto." },
+    { t:"Ever / Never", q:"Qual frase está correta?", o:["I have never been to Pallet Town.","I haven't never been to Pallet Town.","I have never went to Pallet Town.","I never have been to Pallet Town."], a:0,
+      e:"<b>Haven't never</b> tem duas negativas. O certo é <b>have never been</b>." },
+    { t:"Should / Must", q:"You look tired. You ___ rest for one day.", o:["should","mustn't","must","have"], a:0,
+      e:"Conselho, boa ideia = <b>should</b>. Must seria uma obrigação forte." },
+    { t:"Should / Must", q:"Trainers ___ carry a Pokédex. It is the law in Kanto.", o:["must","should","shouldn't","don't have to"], a:0,
+      e:"Lei e regra obrigatória = <b>must</b>." },
+    { t:"Should / Must", q:"Pikachu, you ___ use Thunderbolt inside the house. It is forbidden.", o:["mustn't","don't have to","should","must"], a:0,
+      e:"Proibição = <b>mustn't</b>. Cuidado: don't have to significa não precisa." },
+    { t:"Have to", q:"Ash ___ wake up at five to train.", o:["has to","have to","has got","must to"], a:0,
+      e:"Ash = he → <b>has to</b>. E nunca must to." },
+    { t:"Have to", q:"You ___ bring Poké Balls. The gym gives them to you.", o:["don't have to","mustn't","shouldn't","hasn't to"], a:0,
+      e:"Não é necessário = <b>don't have to</b>. Mustn't seria proibido, que é diferente." },
+    { t:"Reading", q:"Robinson Crusoe: how long has he lived on the island?", o:["For many years.","For two weeks.","Since last Friday.","For two days."], a:0,
+      e:"O texto diz: he <b>has lived</b> on a small island <b>for many years</b>." },
+    { t:"Reading", q:"Robinson Crusoe: what does he have to do every morning?", o:["Collect water and look for fruit.","Build a new boat.","Feed the wild animals.","Write a letter to England."], a:0,
+      e:"Every morning he <b>has to collect water and look for fruit</b>. Ele nunca encontrou um barco." }
+  ];
+
+  var LABELS = ["A","B","C","D"];
+  var $ = function(id){ return document.getElementById(id); };
+
+  var state = {
+    mode:"train", i:0, score:0, pts:0, combo:1, bestCombo:1,
+    correct:0, answered:false, byTopic:{}, timer:null, left:25
+  };
+
+  // ---------- start ----------
+  document.querySelectorAll(".mode").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".mode").forEach(function(x){
+        x.classList.remove("on"); x.setAttribute("aria-checked","false");
+      });
+      b.classList.add("on"); b.setAttribute("aria-checked","true");
+      state.mode = b.dataset.mode;
+      $("go").textContent = state.mode === "exam" ? "Começar prova" : "Começar treino";
+    });
+  });
+
+  $("go").addEventListener("click", function(){ startGame(); });
+  $("again").addEventListener("click", function(){ startGame(); });
+  $("home").addEventListener("click", function(){
+    $("result").classList.add("hidden"); $("start").classList.remove("hidden");
+    $("chipScore").innerHTML = "Score <b>0</b>";
+    $("chipCombo").innerHTML = "Combo <b>x1</b>";
+  });
+
+  function startGame(){
+    state.i = 0; state.score = 0; state.pts = 0; state.combo = 1; state.bestCombo = 1;
+    state.correct = 0; state.byTopic = {};
+    QUESTIONS.forEach(function(q){ state.byTopic[q.t] = state.byTopic[q.t] || {c:0,n:0}; });
+    $("start").classList.add("hidden");
+    $("result").classList.add("hidden");
+    $("quiz").classList.remove("hidden");
+    $("chipScore").innerHTML = "Score <b>0</b>";
+    $("chipCombo").innerHTML = "Combo <b>x1</b>";
+    render();
+  }
+
+  function render(){
+    var q = QUESTIONS[state.i];
+    state.answered = false;
+    $("qcount").textContent = (state.i+1) + " / " + QUESTIONS.length;
+    $("barfill").style.width = ((state.i)/QUESTIONS.length*100) + "%";
+    $("tag").textContent = q.t;
+    $("qtext").innerHTML = q.q;
+    $("fb").className = "feedback hidden";
+    $("fb").innerHTML = "";
+    $("next").classList.add("hidden");
+
+    var box = $("opts");
+    box.innerHTML = "";
+    q.o.forEach(function(txt, idx){
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = '<span class="k">'+LABELS[idx]+'</span><span>'+txt+'</span>';
+      b.addEventListener("click", function(){ answer(idx, b); });
+      box.appendChild(b);
+    });
+
+    clearInterval(state.timer);
+    if(state.mode === "exam"){
+      state.left = 25;
+      $("timer").textContent = state.left;
+      $("timer").className = "timer";
+      state.timer = setInterval(function(){
+        state.left--;
+        $("timer").textContent = state.left;
+        if(state.left <= 8) $("timer").className = "timer warn";
+        if(state.left <= 0){ clearInterval(state.timer); timeout(); }
+      }, 1000);
+    } else {
+      $("timer").textContent = "∞";
+      $("timer").className = "timer";
+    }
+  }
+
+  function answer(idx, btn){
+    if(state.answered) return;
+    state.answered = true;
+    clearInterval(state.timer);
+    var q = QUESTIONS[state.i];
+    var opts = Array.prototype.slice.call($("opts").children);
+    opts.forEach(function(o){ o.classList.add("dead"); o.disabled = true; });
+
+    var right = idx === q.a;
+    state.byTopic[q.t].n++;
+    if(right){
+      state.byTopic[q.t].c++;
+      state.correct++;
+      state.combo++;
+      if(state.combo > state.bestCombo) state.bestCombo = state.combo;
+      var timeBonus = state.mode === "exam" ? Math.max(0, state.left) * 2 : 0;
+      var gained = Math.round((100 + timeBonus) * Math.min(state.combo, 5) / 1) ;
+      state.pts += gained;
+      opts[idx].classList.add("right");
+      $("chipScore").innerHTML = "Score <b>" + state.pts.toLocaleString("pt-BR") + "</b>";
+      $("chipCombo").innerHTML = "Combo <b>x" + Math.min(state.combo,5) + "</b>";
+      $("chipCombo").className = "chip combo" + (state.combo >= 3 ? " hot" : "");
+      if(state.combo >= 3) cheer();
+    } else {
+      state.combo = 1;
+      opts[idx].classList.add("wrong");
+      opts[q.a].classList.add("right");
+      $("chipCombo").innerHTML = "Combo <b>x1</b>";
+      $("chipCombo").className = "chip combo";
+    }
+
+    var fb = $("fb");
+    fb.className = "feedback " + (right ? "ok" : "no");
+    fb.innerHTML = (right ? "✅ <b>Certinho!</b> " : "❌ <b>Quase.</b> Resposta correta: <b>"+
+      q.o[q.a]+"</b>. ") + q.e;
+    if(state.mode === "train" || state.i === QUESTIONS.length - 1){
+      $("next").classList.remove("hidden");
+      $("next").textContent = (state.i === QUESTIONS.length - 1) ? "Ver resultado →" : "Próxima →";
+    } else {
+      $("next").classList.remove("hidden");
+      $("next").textContent = "Próxima →";
+    }
+  }
+
+  function timeout(){
+    if(state.answered) return;
+    var q = QUESTIONS[state.i];
+    state.answered = true;
+    var opts = Array.prototype.slice.call($("opts").children);
+    opts.forEach(function(o){ o.classList.add("dead"); o.disabled = true; });
+    opts[q.a].classList.add("right");
+    state.combo = 1;
+    state.byTopic[q.t].n++;
+    $("chipCombo").innerHTML = "Combo <b>x1</b>";
+    var fb = $("fb");
+    fb.className = "feedback no";
+    fb.innerHTML = "⏰ <b>O tempo acabou.</b> Resposta correta: <b>"+q.o[q.a]+"</b>. " + q.e;
+    $("next").classList.remove("hidden");
+    $("next").textContent = (state.i === QUESTIONS.length - 1) ? "Ver resultado →" : "Próxima →";
+  }
+
+  $("next").addEventListener("click", function(){
+    if(state.i === QUESTIONS.length - 1){ finish(); return; }
+    state.i++;
+    render();
+  });
+
+  function finish(){
+    clearInterval(state.timer);
+    $("quiz").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    $("barfill").style.width = "100%";
+
+    var n = QUESTIONS.length;
+    var pct = Math.round(state.correct / n * 100);
+    $("scorebig").innerHTML = state.correct + "<span>/" + n + "</span>";
+    $("sAcc").textContent = pct + "%";
+    $("sPts").textContent = state.pts.toLocaleString("pt-BR");
+    $("sCombo").textContent = "x" + Math.min(state.bestCombo,5);
+
+    var medal = "🥉", rank = "Rookie Trainer";
+    if(state.correct >= 19){ medal = "🏆"; rank = "Elite Champion"; }
+    else if(state.correct >= 17){ medal = "🥇"; rank = "Gym Leader"; }
+    else if(state.correct >= 14){ medal = "🥈"; rank = "Badge Collector"; }
+    else if(state.correct >= 10){ medal = "🎖️"; rank = "Rookie Trainer"; }
+    else { medal = "🎒"; rank = "New Trainer"; }
+    $("medal").textContent = medal;
+    $("rank").innerHTML = rank + "<small>Você acertou " + state.correct + " de " + n + "</small>";
+
+    // review por assunto
+    var rows = Object.keys(state.byTopic).map(function(k){
+      var d = state.byTopic[k];
+      return {k:k, c:d.c, n:d.n, p: d.n ? d.c/d.n : 0};
+    }).sort(function(a,b){ return a.p - b.p; });
+
+    var html = "<h3>O que revisar antes de sexta</h3>";
+    rows.forEach(function(r){
+      var cls = r.p >= 0.75 ? "good" : (r.p >= 0.5 ? "mid" : "bad");
+      html += '<div class="rrow '+cls+'">'+
+        '<span class="n">'+r.k+'</span>'+
+        '<span class="rbar"><i style="width:'+Math.round(r.p*100)+'%"></i></span>'+
+        '<span class="p">'+r.c+"/"+r.n+'</span></div>';
+    });
+    $("review").innerHTML = html;
+
+    var weak = rows.filter(function(r){ return r.p < 0.75; }).map(function(r){ return r.k; });
+    var note;
+    if(state.correct >= 19){
+      note = "<b>Isso é nível de prova nota alta.</b> Faça uma última rodada no Modo Prova na quinta e revise só os erros que sobraram.";
+    } else if(weak.length){
+      note = "<b>Plano:</b> volte no Notion, refaça só os exercícios de " + weak.slice(0,3).join(", ") +
+             " e depois jogue de novo. Repetir o mesmo assunto até ficar fácil é o que faz a nota subir.";
+    } else {
+      note = "<b>Quase lá.</b> Você acertou " + state.correct + " de " + n + ". Vá no Notion e refaça as lacunas que você errou.";
+    }
+    $("note").innerHTML = note;
+
+    if(state.correct >= 17) confetti();
+  }
+
+  function confetti(){
+    var wrap = document.createElement("div");
+    wrap.className = "confetti";
+    var colors = ["#ffd23f","#3ea6ff","#ff4d5e","#28d17c","#a06bff"];
+    for(var i=0;i<70;i++){
+      var s = document.createElement("i");
+      s.style.left = (Math.random()*100) + "%";
+      s.style.background = colors[i % colors.length];
+      s.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+      s.style.animationDelay = (Math.random()*0.5) + "s";
+      s.style.transform = "rotate(" + (Math.random()*360) + "deg)";
+      wrap.appendChild(s);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function(){ wrap.remove(); }, 3600);
+  }
+
+  function cheer(){
+    if(window.AudioContext || window.webkitAudioContext){
+      try{
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if(!cheer.ctx) cheer.ctx = new Ctx();
+        var ctx = cheer.ctx, t = ctx.currentTime;
+        [660, 880].forEach(function(f, i){
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "triangle"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t + i*0.08);
+          g.gain.exponentialRampToValueAtTime(0.06, t + i*0.08 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.08 + 0.18);
+          o.connect(g).connect(ctx.destination);
+          o.start(t + i*0.08); o.stop(t + i*0.08 + 0.2);
+        });
+      }catch(e){}
+    }
+  }
+})();
+</script>
+</body>
+</html>
