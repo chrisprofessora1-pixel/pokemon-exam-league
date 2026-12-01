@@ -302,25 +302,25 @@
 
   var QUESTIONS = [
     { t:"Comparative", q:"Pikachu is ___ than Bulbasaur.", o:["faster","more fast","fastest","the faster"], a:0,
-      e:"Adjetivo curto de 1 sílaba: fast → <b>faster</b>. E nunca use more com -er na mesma palavra." },
+      e:"Adjetivo curto de 1 sílaba: fast ➡ <b>faster</b>. E nunca use more com -er na mesma palavra." },
     { t:"Superlative", q:"Mewtwo is the ___ Pokémon in the Pokédex.", o:["most powerful","more powerful","powerfulest","powerfuller"], a:0,
       e:"Adjetivo longo: <b>the most powerful</b>. Não existe powerfulest." },
     { t:"Superlative", q:"This is the ___ battle I have ever watched.", o:["best","better","most good","goodest"], a:0,
-      e:"Irregular: good → better → <b>the best</b>. Depois de superlativo usamos ever." },
+      e:"Irregular: good ➡ better ➡ <b>the best</b>. Depois de superlativo usamos ever." },
     { t:"Comparative", q:"Snorlax is ___ than Pikachu, so it sleeps all day.", o:["lazier","lazyer","more lazy","the laziest"], a:0,
-      e:"Termina em y: tira o y e põe i → lazy → <b>lazier</b>." },
+      e:"Termina em y: tira o y e põe i ➡ lazy ➡ <b>lazier</b>." },
     { t:"Comparative", q:"Qual frase está correta?", o:["Charizard is faster than Pidgeot.","Charizard is more faster than Pidgeot.","Charizard is more fast than Pidgeot.","Charizard is fastest than Pidgeot."], a:0,
       e:"<b>More faster</b> e <b>more fast</b> são erros clássicos. Com than usamos o comparativo simples: faster." },
     { t:"Present Perfect", q:"Ash ___ ten badges this year.", o:["has won","have won","won","has win"], a:0,
-      e:"Ash = he → <b>has</b>. E o particípio de win é <b>won</b>, não win." },
+      e:"Ash = he ➡ <b>has</b>. E o particípio de win é <b>won</b>, não win." },
     { t:"Present Perfect", q:"Team Rocket ___ Pikachu yet.", o:["hasn't caught","haven't caught","didn't caught","hasn't catch"], a:0,
-      e:"Team Rocket é singular → <b>hasn't</b>. Particípio de catch: <b>caught</b>. Com yet usamos present perfect." },
+      e:"Team Rocket é singular ➡ <b>hasn't</b>. Particípio de catch: <b>caught</b>. Com yet usamos present perfect." },
     { t:"Present Perfect", q:"They ___ at the Viridian Gym. They are inside now.", o:["have just arrived","have just arrive","just arrived have","has just arrived"], a:0,
       e:"just fica entre have e o particípio: <b>have just arrived</b>." },
     { t:"Present Perfect", q:"I ___ that documentary last week.", o:["saw","have seen","have saw","see"], a:0,
       e:"<b>Last week</b> é tempo acabado, então vai simple past: <b>saw</b>." },
     { t:"Present Perfect", q:"She ___ in Canada since 2021.", o:["has lived","lived","have lived","lives"], a:0,
-      e:"<b>Since</b> pede present perfect: <b>has lived</b>. She → has." },
+      e:"<b>Since</b> pede present perfect: <b>has lived</b>. She ➡ has." },
     { t:"Ever / Never", q:"Have you ___ seen a shiny Pokémon?", o:["ever","never","already","yet"], a:0,
       e:"Em pergunta, alguma vez = <b>ever</b>." },
     { t:"Ever / Never", q:"I have ___ caught a legendary Pokémon. Maybe one day.", o:["never","ever","not","no"], a:0,
@@ -334,7 +334,7 @@
     { t:"Should / Must", q:"Pikachu, you ___ use Thunderbolt inside the house. It is forbidden.", o:["mustn't","don't have to","should","must"], a:0,
       e:"Proibição = <b>mustn't</b>. Cuidado: don't have to significa não precisa." },
     { t:"Have to", q:"Ash ___ wake up at five to train.", o:["has to","have to","has got","must to"], a:0,
-      e:"Ash = he → <b>has to</b>. E nunca must to." },
+      e:"Ash = he ➡ <b>has to</b>. E nunca must to." },
     { t:"Have to", q:"You ___ bring Poké Balls. The gym gives them to you.", o:["don't have to","mustn't","shouldn't","hasn't to"], a:0,
       e:"Não é necessário = <b>don't have to</b>. Mustn't seria proibido, que é diferente." },
     { t:"Reading", q:"Robinson Crusoe: how long has he lived on the island?", o:["For many years.","For two weeks.","Since last Friday.","For two days."], a:0,
@@ -434,11 +434,11 @@
     if(right){
       state.byTopic[q.t].c++;
       state.correct++;
+      var timeBonus = state.mode === "exam" ? Math.max(0, state.left) * 2 : 0;
+      var gained = Math.round((100 + timeBonus) * Math.min(state.combo, 5));
+      state.pts += gained;
       state.combo++;
       if(state.combo > state.bestCombo) state.bestCombo = state.combo;
-      var timeBonus = state.mode === "exam" ? Math.max(0, state.left) * 2 : 0;
-      var gained = Math.round((100 + timeBonus) * Math.min(state.combo, 5) / 1) ;
-      state.pts += gained;
       opts[idx].classList.add("right");
       $("chipScore").innerHTML = "Score <b>" + state.pts.toLocaleString("pt-BR") + "</b>";
       $("chipCombo").innerHTML = "Combo <b>x" + Math.min(state.combo,5) + "</b>";
@@ -458,10 +458,10 @@
       q.o[q.a]+"</b>. ") + q.e;
     if(state.mode === "train" || state.i === QUESTIONS.length - 1){
       $("next").classList.remove("hidden");
-      $("next").textContent = (state.i === QUESTIONS.length - 1) ? "Ver resultado →" : "Próxima →";
+      $("next").textContent = (state.i === QUESTIONS.length - 1) ? "Ver resultado ➡" : "Próxima ➡";
     } else {
       $("next").classList.remove("hidden");
-      $("next").textContent = "Próxima →";
+      $("next").textContent = "Próxima ➡";
     }
   }
 
@@ -479,7 +479,7 @@
     fb.className = "feedback no";
     fb.innerHTML = "⏰ <b>O tempo acabou.</b> Resposta correta: <b>"+q.o[q.a]+"</b>. " + q.e;
     $("next").classList.remove("hidden");
-    $("next").textContent = (state.i === QUESTIONS.length - 1) ? "Ver resultado →" : "Próxima →";
+    $("next").textContent = (state.i === QUESTIONS.length - 1) ? "Ver resultado ➡" : "Próxima ➡";
   }
 
   $("next").addEventListener("click", function(){
